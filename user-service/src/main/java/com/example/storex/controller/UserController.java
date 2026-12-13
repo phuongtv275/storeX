@@ -5,6 +5,7 @@ import com.example.storex.model.dto.UserResponseDto;
 import com.example.storex.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping({"/api/users", "/", ""})
 @RequiredArgsConstructor
@@ -27,12 +29,19 @@ public class UserController {
 
     @GetMapping
     public ResponseEntity<List<UserResponseDto>> getAllUsers() {
+        log.info("[TRACE] User Service fetching all users");
         return ResponseEntity.ok(userService.getAllUsers());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<UserResponseDto> getUserById(@PathVariable Long id) {
-        return ResponseEntity.ok(userService.getUserById(id));
+        log.info("[TRACE] User Service received request for userId={}", id);
+        try {
+            return ResponseEntity.ok(userService.getUserById(id));
+        } catch (RuntimeException ex) {
+            log.error("[TRACE] User Service failed processing userId={}: {}", id, ex.getMessage());
+            throw ex;
+        }
     }
 
     @PostMapping

@@ -55,6 +55,7 @@ services:
       start_period: 40s
     networks:
       - efk-net
+      - quickbite-net
 
   filebeat:
     image: docker.elastic.co/beats/filebeat:7.17.0
@@ -94,6 +95,8 @@ services:
 networks:
   efk-net:
     driver: bridge
+  quickbite-net:
+    external: true
 
 volumes:
   elasticsearch_data:

@@ -26,3 +26,16 @@ spring:
 
   cache:
     type: redis
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,loggers
+  tracing:
+    sampling:
+      probability: 1.0
+
+services:
+  order:
+    url: ${ORDER_SERVICE_URL:http://quickbite-order:8083}

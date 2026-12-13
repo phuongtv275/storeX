@@ -18,3 +18,8 @@ spring:
 
   cache:
     type: none
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0

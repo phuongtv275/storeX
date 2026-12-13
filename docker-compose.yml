@@ -25,6 +25,12 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://${DB_HOST}:${DB_PORT}/${USER_DB_NAME}
       - SPRING_DATASOURCE_USERNAME=${USER_DB_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${USER_DB_PASSWORD}
+      - SPRING_DATA_REDIS_HOST=${SPRING_DATA_REDIS_HOST}
+      - SPRING_DATA_REDIS_PORT=${SPRING_DATA_REDIS_PORT}
+      - LOGGING_LOGSTASH_HOST=logstash:5000
+      - LOGGING_FILE_NAME=/var/log/storex/storex.log
+    volumes:
+      - ./logs:/var/log/storex
     networks:
       quickbite-net:
         aliases:
@@ -53,6 +59,10 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://${DB_HOST}:${DB_PORT}/${ORDER_DB_NAME}
       - SPRING_DATASOURCE_USERNAME=${ORDER_DB_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${ORDER_DB_PASSWORD}
+      - LOGGING_LOGSTASH_HOST=logstash:5000
+      - LOGGING_FILE_NAME=/var/log/storex/storex.log
+    volumes:
+      - ./logs:/var/log/storex
     networks:
       - quickbite-net
 
@@ -103,6 +113,10 @@ services:
       - SPRING_DATASOURCE_PASSWORD=${PAYMENT_DB_PASSWORD}
       - SPRING_DATA_REDIS_HOST=${SPRING_DATA_REDIS_HOST}
       - SPRING_DATA_REDIS_PORT=${SPRING_DATA_REDIS_PORT}
+      - LOGGING_LOGSTASH_HOST=logstash:5000
+      - LOGGING_FILE_NAME=/var/log/storex/storex.log
+    volumes:
+      - ./logs:/var/log/storex
     depends_on:
       postgres:
         condition: service_healthy

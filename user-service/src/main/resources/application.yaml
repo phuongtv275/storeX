@@ -26,3 +26,8 @@ spring:
 
   cache:
     type: redis
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
