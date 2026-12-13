@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <springProperty scope="context" name="APP_NAME" source="spring.application.name" defaultValue="user-service"/>
+    <springProperty scope="context" name="LOGSTASH_HOST" source="logging.logstash.host" defaultValue="localhost:5000"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <appender name="LOGSTASH" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+        <destination>${LOGSTASH_HOST}</destination>
+        <reconnectionDelay>5 seconds</reconnectionDelay>
+        <keepAliveDuration>5 minutes</keepAliveDuration>
+        <writeTimeout>5 seconds</writeTimeout>
+        <ringBufferSize>16384</ringBufferSize>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <customFields>{"app_name":"${APP_NAME}"}</customFields>
+        </encoder>
+    </appender>
+
+    <!-- Bọc LOGSTASH bằng AsyncAppender để tách luồng ghi log khỏi luồng xử lý chính -->
+    <appender name="ASYNC_LOGSTASH" class="ch.qos.logback.classic.AsyncAppender">
+        <appender-ref ref="LOGSTASH"/>
+        <!-- Kích thước hàng đợi đệm chịu tải khi traffic tăng đột biến -->
+        <queueSize>8192</queueSize>
+        <!-- 0 = không tự drop INFO/DEBUG khi queue đầy 80% -->
+        <discardingThreshold>0</discardingThreshold>
+        <!-- true = không bao giờ block luồng nghiệp vụ chính khi queue đầy -->
+        <neverBlock>true</neverBlock>
+        <!-- Tắt caller data để giảm overhead CPU khi lưu lượng log lớn -->
+        <includeCallerData>false</includeCallerData>
+        <!-- Chờ xả tối đa 5s khi shutdown để hạn chế mất log -->
+        <maxFlushTime>5000</maxFlushTime>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="ASYNC_LOGSTASH"/>
+    </root>
+</configuration>

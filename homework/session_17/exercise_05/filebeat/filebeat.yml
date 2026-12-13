@@ -1,0 +1,25 @@
+filebeat.inputs:
+  - type: filestream
+    id: storex-app-logs
+    enabled: true
+    paths:
+      - /var/log/storex/storex.log
+    parsers:
+      - multiline:
+          type: pattern
+          pattern: '^\d{4}-\d{2}-\d{2}'
+          negate: true
+          match: after
+          timeout: 2s
+
+fields:
+  app_name: storex
+fields_under_root: true
+
+setup.ilm.enabled: false
+setup.template.name: "storex-filebeat"
+setup.template.pattern: "storex-filebeat-*"
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: "storex-filebeat-%{+yyyy.MM.dd}"
